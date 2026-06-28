@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>獺獺的森林探險：解鎖魔法水井的「輪軸」奧秘！</title>
+  <meta name="description" content="專為兒童設計的輪軸原理互動教學簡報，包含語音彈幕、Canvas 物理實驗室與打水小遊戲！">
+
+  <!-- Reveal.js CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/white.min.css">
+  
+  <!-- Font Awesome & Google Fonts -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Noto+Sans+TC:wght@400;700;900&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* --- 全域變數定義 --- */
+    :root {
+      --accent: #10B981;      /* 森林綠（主色） */
+      --accent2: #0EA5E9;     /* 水藍（次色） */
+      --success: #10B981;
+      --warn: #F59E0B;
+      --pink: #EC4899;
+      --text-dark: #1E293B;
+      --text-muted: #64748B;
+      --font-round: 'Fredoka', 'Noto Sans TC', sans-serif;
+      --font-body: 'Outfit', 'Noto Sans TC', sans-serif;
+    }
+
+    /* --- Reveal.js 樣式覆蓋 --- */
+    .reveal {
+      font-family: var(--font-body);
+      color: var(--text-dark);
+      background: linear-gradient(135deg, #ECFDF5 0%, #F0FDFA 40%, #EFF6FF 100%);
+    }
+
+    .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+      font-family: var(--font-round);
+      color: var(--text-dark);
+      text-transform: none;
+      font-weight: 700;
+    }
+
+    .reveal h1 {
+      font-size: 2.2em !important;
+      color: var(--accent);
+      text-shadow: 2px 2px 0px rgba(255, 255, 255, 0.8);
+    }
+
+    .reveal h2 {
+      font-size: 1.6em !important;
+      color: var(--accent2);
+      margin-bottom: 30px !important;
+    }
+
+    /* --- 可愛圓角卡片與版面 --- */
+    .adv-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+      border: 2px solid rgba(255,255,255,0.8);
+      transition: all 0.3s ease;
+      text-align: left;
+    }
+
+    .adv-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(16, 185, 129, 0.1);
+    }
+
+    .adv-title {
+      font-family: var(--font-round);
+      font-size: 0.8em;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .adv-desc {
+      font-size: 0.55em;
+      line-height: 1.6;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+      align-items: center;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    /* --- 吉祥物常駐區 --- */
+    #mascot-overlay {
+      position: fixed;
+      bottom: 25px;
+      left: 25px;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      pointer-events: auto;
+      max-width: 480px;
+      transition: all 0.3s ease;
+    }
+
+    .mascot-otter {
+      width: 70px;
+      height: 70px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));
+    }
+
+    .mascot-bubble {
+      background: #F0FDF4;
+      border: 2px solid #DCFCE7;
+      border-radius: 18px;
+      padding: 10px 18px;
+      position: relative;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    .mascot-bubble::before {
+      content: '';
+      position: absolute;
+      left: -10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 6px 10px 6px 0;
+      border-style: solid;
+      border-color: transparent #F0FDF4 transparent transparent;
+    }
+
+    .mascot-text {
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 700;
+      color: #065F46;
+      line-height: 1.5;
+    }
+
+    /* --- 全螢幕彈幕牆 --- */
+    #danmaku-global-wall {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      overflow: hidden;
+      display: none;
+    }
+
+    .danmaku-item {
+      position: absolute;
+      left: 0;
+      white-space: nowrap;
+      font-weight: 800;
+      font-family: var(--font-round);
+      padding: 8px 22px;
+      border-radius: 30px;
+      animation: danmaku-fly linear forwards;
+      pointer-events: none;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      border: 1px solid rgba(255,255,255,0.3);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    @keyframes danmaku-fly {
+      from { transform: translateX(100vw); opacity: 0.95; }
+      to   { transform: translateX(-100%); opacity: 0.7; }
+    }
+
+    /* 彈幕控制列 */
+    .danmaku-input-container {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    .slide-input {
+      font-family: var(--font-body);
+      font-size: 18px;
+      padding: 10px 20px;
+      border-radius: 30px;
+      border: 2px solid #CBD5E1;
+      width: 320px;
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    .slide-input:focus {
+      border-color: var(--accent2);
+      box-shadow: 0 0 10px rgba(14, 165, 233, 0.2);
+    }
+
+    .btn-action {
+      font-family: var(--font-round);
+      font-weight: 700;
+      font-size: 18px;
+      padding: 10px 24px;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      color: #FFFFFF;
+      background: var(--accent2);
+      transition: all 0.2s;
+    }
+
+    .btn-action:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+    }
+
+    .btn-mic {
+      background: var(--accent);
+    }
+
+    .btn-mic:hover {
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-mic.listening {
+      background: var(--pink) !important;
+      animation: pulse-red 1.2s infinite alternate;
+    }
+
+    @keyframes pulse-red {
+      0% { box-shadow: 0 0 5px #EC4899; }
+      100% { box-shadow: 0 0 20px #EC4899; }
+    }
+
+    /* --- VIZ 對比滑桿 --- */
+    .viz-wrapper {
+      position: relative;
+      height: 380px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    }
+
+    .viz-slide-img {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      padding: 40px;
+    }
+
+    #viz-before {
+      background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+    }
+
+    #viz-after {
+      background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
+      clip-path: inset(0 100% 0 0);
+    }
+
+    .viz-label {
+      position: absolute;
+      top: 15px;
+      background: rgba(255,255,255,0.9);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 16px;
+      z-index: 10;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    #viz-divider {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(to bottom, transparent, var(--accent2), transparent);
+      box-shadow: 0 0 12px var(--accent2);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* --- Canvas 實驗室與遊戲 --- */
+    .slide-canvas-container {
+      width: 100%;
+      background: #FFFFFF;
+      border-radius: 24px;
+      border: 2px solid #E2E8F0;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.02);
+    }
+
+    .slide-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background: #E2E8F0;
+      outline: none;
+    }
+
+    .slide-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent2);
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    }
+
+    .slide-slider-green::-webkit-slider-thumb {
+      background: var(--accent);
+    }
+
+    /* --- 手機版排列對調與響應式補正 --- */
+    @media (max-width: 768px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .grid-4 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .danmaku-input-container {
+        flex-direction: column;
+      }
+      .slide-input {
+        width: 100%;
+      }
+      #mascot-overlay {
+        display: none !important; /* 手機版隱藏常駐吉祥物避免擋住 */
+      }
+      
+      /* 手動旋轉輪軸操控區置頂，狀態卡片在下 (手機優先佈局) */
+      .game-controls-container {
+        display: flex;
+        flex-direction: column;
+      }
+      .crank-box {
+        order: 1;
+      }
+      .status-box {
+        order: 2;
+      }
+      .action-box {
+        order: 3;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 全螢幕彈幕層 -->
+<div id="danmaku-global-wall"></div>
+
+<!-- 吉祥物常駐區 -->
+<div id="mascot-overlay">
+  <div class="mascot-otter">
+    <svg viewBox="0 0 100 100" width="100%" height="100%">
+      <!-- 可愛水獺 SVG -->
+      <g id="otter-min">
+        <path d="M15,70 Q25,80 40,75 C30,68 20,60 15,70 Z" fill="#8B5A2B" stroke="#5C3A21" stroke-width="1.5" />
+        <ellipse cx="48" cy="65" rx="22" ry="18" fill="#A0522D" stroke="#5C3A21" stroke-width="2" />
+        <ellipse cx="48" cy="65" rx="15" ry="12" fill="#EEDC82" opacity="0.8" />
+        <circle cx="32" cy="80" r="5" fill="#8B5A2B" stroke="#5C3A21" stroke-width="1.5" />
+        <circle cx="64" cy="80" r="5" fill="#8B5A2B" stroke="#5C3A21" stroke-width="1.5" />
+        <path d="M28,62 Q36,58 35,66" stroke="#5C3A21" stroke-width="3" stroke-linecap="round" fill="none" />
+        <path d="M68,62 Q60,58 61,66" stroke="#5C3A21" stroke-width="3" stroke-linecap="round" fill="none" />
+        <circle cx="50" cy="40" r="18" fill="#A0522D" stroke="#5C3A21" stroke-width="2" />
+        <circle cx="34" cy="28" r="4.5" fill="#8B5A2B" stroke="#5C3A21" stroke-width="1.5" />
+        <circle cx="66" cy="28" r="4.5" fill="#8B5A2B" stroke="#5C3A21" stroke-width="1.5" />
+        <circle cx="34" cy="28" r="2.5" fill="#FFC0CB" />
+        <circle cx="66" cy="28" r="2.5" fill="#FFC0CB" />
+        <circle cx="44" cy="36" r="2.5" fill="#000" />
+        <circle cx="56" cy="36" r="2.5" fill="#000" />
+        <circle cx="45" cy="35" r="0.8" fill="#FFF" />
+        <circle cx="57" cy="35" r="0.8" fill="#FFF" />
+        <ellipse cx="50" cy="41" rx="5" ry="3.5" fill="#F5F5DC" />
+        <polygon points="48,39 52,39 50,41" fill="#000" />
+        <!-- 橘色工程帽 -->
+        <path d="M34,26 C36,15 64,15 66,26 Z" fill="#FF9F43" stroke="#D35400" stroke-width="1.5" />
+        <ellipse cx="50" cy="26" rx="17" ry="2" fill="#FF9F43" stroke="#D35400" stroke-width="1" />
+      </g>
+    </svg>
+  </div>
+  <div class="mascot-bubble">
+    <p class="mascot-text" id="mascot-bubble-text">嗨！我是獺獺工程師，讓我們一起探索輪軸吧！</p>
+  </div>
+</div>
+
+<div class="reveal">
+  <div class="slides">
+
+    <!-- Slide 1: 封面 -->
+    <section data-background-image="images/cover_bg.png" data-background-opacity="0.35" data-background-size="cover" id="slide-cover">
+      <div style="text-align: center; padding: 40px;">
+        <span style="font-size: 1.5rem; font-weight: 800; color: var(--accent2); background: rgba(255,255,255,0.7); padding: 6px 20px; border-radius: 30px;">🪵 兒童魔法科學探險</span>
+        <h1 style="margin-top: 30px;">獺獺的森林探險：<br><span style="color: var(--accent2);">解鎖魔法水井的「輪軸」奧秘！</span></h1>
+        <p style="font-size: 1.1rem; color: var(--text-muted); font-weight: 700; margin-top: 20px;">
+          跟著獺獺工程師，一起動手做實驗、玩遊戲，學會神奇的省力工具！
+        </p>
+        <div style="margin-top: 40px; font-size: 0.9rem; font-weight: 700; color: var(--text-dark);">
+          👉 點擊鍵盤右箭頭 <i class="fa-solid fa-arrow-right"></i> 開始探險之旅
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2: 暖身破冰 -->
+    <section id="slide-danmaku">
+      <div style="padding: 20px;">
+        <h2>💬 課前大調查：你覺得水井怎麼打水呢？</h2>
+        <div class="adv-card" style="margin-bottom: 20px; text-align: center; padding: 30px;">
+          <div style="font-size: 1.2rem; font-weight: 700; color: var(--accent); margin-bottom: 10px;">
+            🗣️ 點擊「語音回答」說話，或者在下方輸入想法！
+          </div>
+          <p style="font-size: 0.95rem; color: var(--text-muted); font-weight: 600;">
+            「用繩子拉起來」、「轉動旁邊的木棍」、「水桶很重很難拉」... 說出你的猜測！
+          </p>
+        </div>
+
+        <div class="danmaku-input-container">
+          <input type="text" class="slide-input" id="danmaku-text-input" placeholder="在這裡打字發射彈幕...">
+          <button class="btn-action" id="btn-danmaku-send"><i class="fa-solid fa-paper-plane"></i> 發射</button>
+          <button class="btn-action btn-mic" id="btn-danmaku-mic"><i class="fa-solid fa-microphone"></i> 語音回答</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: 輪軸家族大集合 -->
+    <section id="slide-family">
+      <div>
+        <h2>🎡 輪軸家族大集合：生活中到處都是輪軸！</h2>
+        <p style="font-size: 0.9rem; font-weight: 700; color: var(--text-muted); margin-bottom: 30px;">
+          點擊下方卡片，看一看「大輪」與「小軸」藏在哪些日常工具裡：
+        </p>
+        
+        <div class="grid-4">
+          <div class="adv-card" style="border-top: 4px solid #EF4444;" onclick="revealFamily('steering')">
+            <div class="adv-title">
+              <img src="images/steering.png" style="width: 45px; height: 45px; filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.4));">
+              汽車方向盤
+            </div>
+            <div class="adv-desc" id="desc-steering">點我看看 🔍</div>
+          </div>
+
+          <div class="adv-card" style="border-top: 4px solid #F59E0B;" onclick="revealFamily('knob')">
+            <div class="adv-title">
+              <img src="images/knob.png" style="width: 45px; height: 45px; filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.4));">
+              喇叭鎖門把
+            </div>
+            <div class="adv-desc" id="desc-knob">點我看看 🔍</div>
+          </div>
+
+          <div class="adv-card" style="border-top: 4px solid #10B981;" onclick="revealFamily('screwdriver')">
+            <div class="adv-title">
+              <img src="images/screwdriver.png" style="width: 45px; height: 45px; filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.4));">
+              螺絲起子
+            </div>
+            <div class="adv-desc" id="desc-screwdriver">點我看看 🔍</div>
+          </div>
+
+          <div class="adv-card" style="border-top: 4px solid #3B82F6;" onclick="revealFamily('pedal')">
+            <div class="adv-title">
+              <img src="images/pedal.png" style="width: 45px; height: 45px; filter: drop-shadow(0 0 4px rgba(59, 130, 246, 0.4));">
+              自行車踏板
+            </div>
+            <div class="adv-desc" id="desc-pedal">點我看看 🔍</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4: 輪軸構造大拆解 -->
+    <section id="slide-anatomy">
+      <div class="grid-2">
+        <div class="adv-card" style="padding: 30px;">
+          <h2>🪵 輪軸是什麼？</h2>
+          <p style="font-size: 0.95rem; line-height: 1.6; color: var(--text-dark); font-weight: 700; margin-bottom: 20px;">
+            輪軸是由<b>兩個大小不同的圓輪</b>固定在同一個軸心上組成的機械結構！
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 15px; font-size: 0.85rem;">
+            <div style="background: #F0FDF4; border-radius: 12px; padding: 10px 15px; border-left: 5px solid var(--accent); font-weight: 700;">
+              🎡 <b>輪（Wheel）</b>：半徑較大 (R) 的外圈或手柄。
+            </div>
+            <div style="background: #F0F9FF; border-radius: 12px; padding: 10px 15px; border-left: 5px solid var(--accent2); font-weight: 700;">
+              🪵 <b>軸（Axle）</b>：半徑較小 (r) 的內柱或捲筒。
+            </div>
+          </div>
+        </div>
+        
+        <!-- 水井輪軸原理手繪圖 (Inline SVG) -->
+        <div class="adv-card" style="text-align: center; background: #FFFFFF;">
+          <h3 style="font-size: 1.1em; color: var(--accent); margin-bottom: 15px;">🔍 水井輪軸力學槓桿示意</h3>
+          <svg viewBox="0 0 200 200" style="width: 100%; max-width: 250px; height: auto;">
+            <!-- 同心大輪（施力輪） -->
+            <circle cx="100" cy="100" r="70" fill="none" stroke="#0EA5E9" stroke-width="3" stroke-dasharray="3 3" />
+            <!-- 同心小軸（抗力軸） -->
+            <circle cx="100" cy="100" r="22" fill="#E6C280" stroke="#8B4513" stroke-width="3" />
+            <circle cx="100" cy="100" r="3" fill="#000" />
+            
+            <!-- 半徑標示 -->
+            <line x1="100" y1="100" x2="154" y2="54" stroke="#0EA5E9" stroke-width="2" />
+            <text x="130" y="70" font-size="10" font-family="Fredoka" fill="#0EA5E9" font-weight="bold">R (輪)</text>
+
+            <line x1="100" y1="100" x2="100" y2="78" stroke="#8B4513" stroke-width="2" />
+            <text x="104" y="90" font-size="10" font-family="Fredoka" fill="#8B4513" font-weight="bold">r (軸)</text>
+
+            <!-- 槓桿支點連線 -->
+            <line x1="30" y1="100" x2="122" y2="100" stroke="#475569" stroke-width="1.5" />
+            <text x="92" y="112" font-size="8" fill="#475569" font-weight="bold">支點</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5: 省力與費力對比 [VIZ] -->
+    <section id="slide-viz">
+      <div style="padding: 10px;">
+        <h2>⚖️ 省力輪軸 vs 費力輪軸</h2>
+        <p style="font-size: 0.9rem; font-weight: 700; color: var(--text-muted); margin-bottom: 20px;">
+          左右拖動滑桿，看一看兩種不同半徑配置下「輪軸」的奧秘：
+        </p>
+
+        <div class="viz-wrapper">
+          <!-- Before: 省力輪軸 -->
+          <div class="viz-slide-img" id="viz-before">
+            <div class="viz-label" style="left: 15px;">💪 省力輪軸 (R > r)</div>
+            <div style="margin-left: 20px; text-align: left;">
+              <h3 style="font-size: 1.3em; color: #065F46; margin-bottom: 10px;">🎡 手握大輪，輕鬆省力！</h3>
+              <p style="font-size: 0.85rem; line-height: 1.5; color: #047857; max-width: 400px; font-weight: 700;">
+                我們拉動長半徑的手柄（大輪），力量會被放大，去拉動半徑小、纏繞井繩的軸心。這就是<b>水井打水</b>省力的秘密！
+              </p>
+            </div>
+          </div>
+          
+          <!-- After: 費力輪軸 -->
+          <div class="viz-slide-img" id="viz-after">
+            <div class="viz-label" style="right: 15px;">⚡ 費力但省位移 (R < r)</div>
+            <div style="margin-left: auto; margin-right: 20px; text-align: right;">
+              <h3 style="font-size: 1.3em; color: #9A3412; margin-bottom: 10px;">🚁 施力在小軸，旋轉超迅速！</h3>
+              <p style="font-size: 0.85rem; line-height: 1.5; color: #C2410C; max-width: 400px; font-weight: 700;">
+                如果我們反過來去轉動中心小軸，外側的大輪子會轉得比我們快、走得更遠！例如<b>電風扇、竹蜻蜓與車輪</b>！
+              </p>
+            </div>
+          </div>
+
+          <!-- 分割線 -->
+          <div id="viz-divider"></div>
+        </div>
+
+        <div style="margin-top: 20px; display: flex; align-items: center; justify-content: center; gap: 15px;">
+          <span style="font-weight: 700; font-size: 0.9rem;">👈 省力輪軸</span>
+          <input type="range" class="slide-slider" id="viz-slider" min="0" max="100" value="30" style="width: 250px;">
+          <span style="font-weight: 700; font-size: 0.9rem;">費力省時 👉</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6: Canvas 物理實驗室 [PHYSICS_SIMULATOR] -->
+    <section id="slide-lab">
+      <div class="grid-2">
+        <!-- 控制面板 -->
+        <div class="adv-card" style="padding: 20px; display: flex; flex-direction: column; gap: 15px;">
+          <h3 style="font-size: 1.1em; color: var(--accent2); margin-bottom: 0;">🧪 輪軸槓桿實驗室</h3>
+          
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700;">
+              <span>🎡 搖柄半徑 R (大輪)</span>
+              <span id="slide-val-R" style="color: var(--accent2);">80mm</span>
+            </div>
+            <input type="range" class="slide-slider" id="slide-control-R" min="40" max="120" step="10" value="80">
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700;">
+              <span>🪵 軸心半徑 r (小軸)</span>
+              <span id="slide-val-r" style="color: var(--accent);">20mm</span>
+            </div>
+            <input type="range" class="slide-slider slide-slider-green" id="slide-control-r" min="10" max="40" step="5" value="20">
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700;">
+              <span>🪣 水桶重量 W</span>
+              <span id="slide-val-W" style="color: var(--warn);">6kg</span>
+            </div>
+            <input type="range" class="slider slide-slider-yellow" id="slide-control-W" min="1" max="10" step="1" value="6">
+          </div>
+
+          <div style="background: #FFFFFF; border-radius: 12px; padding: 12px; border: 1.5px solid #E2E8F0; font-size: 0.8rem; font-weight: 700; line-height: 1.5;">
+            <div>省力倍數 (R/r)：<span id="slide-res-ma" style="color: var(--accent); font-size: 1.1rem;">4.0 倍</span></div>
+            <div style="margin-top: 5px;">所需施力 F：<span id="slide-res-F" style="color: var(--warn); font-size: 1.1rem;">1.50 kg</span></div>
+          </div>
+        </div>
+
+        <!-- Canvas 渲染 -->
+        <div class="slide-canvas-container">
+          <canvas id="slideLabCanvas" style="width: 100%; height: 350px; display: block;"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7: 灌溉小挑戰與結尾 [GAME] -->
+    <section id="slide-game">
+      <div class="grid-2 game-controls-container">
+        <!-- 遊戲畫布 -->
+        <div class="slide-canvas-container" style="height: 420px; background: #F0FDFA; border: 2px solid #CCFBF1;">
+          <canvas id="slideGameCanvas" style="width: 100%; height: 100%; display: block;"></canvas>
+        </div>
+
+        <!-- 遊戲操作區 (觸控優先置頂) -->
+        <div style="display: flex; flex-direction: column; gap: 15px;" class="crank-box">
+          <div class="adv-card" style="padding: 15px; background: #FFFFFF;">
+            <h3 style="font-size: 1.1em; color: var(--accent); margin-bottom: 5px;">🎮 魔法水井挑戰</h3>
+            <p style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; line-height: 1.4;">
+              慢慢轉動搖把，把水吊上來！如果<b>轉太快水會灑出來</b>喔，成功給小苗澆水 3 次，使其盛開吧！
+            </p>
+            <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 0.8rem; margin-top: 10px;">
+              <span>💧 澆水次數：</span>
+              <span id="slide-game-progress" style="color: var(--pink);">0 / 3 次</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 0.8rem; margin-top: 5px;">
+              <span>🪣 水桶水容量：</span>
+              <span id="slide-water-percent">0%</span>
+            </div>
+          </div>
+
+          <!-- 手搖圓盤 (SVG Crank) -->
+          <div class="adv-card" style="text-align: center; padding: 15px; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+            <span style="font-weight: 700; font-size: 0.8rem; color: var(--text-dark);">🕹️ 滑鼠拖動手柄來旋轉輪軸</span>
+            <svg id="slide-game-crank" viewBox="0 0 100 100" style="width: 90px; height: 90px; cursor: grab; touch-action: none;">
+              <circle cx="50" cy="50" r="42" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2" />
+              <circle cx="50" cy="50" r="8" fill="#78350F" />
+              <line id="slide-crank-rod" x1="50" y1="50" x2="50" y2="18" stroke="#94A3B8" stroke-width="5" stroke-linecap="round" />
+              <circle id="slide-crank-knob" cx="50" cy="18" r="7" fill="#F59E0B" stroke="#D97706" stroke-width="2" />
+            </svg>
+            <button class="btn-action" id="slide-btn-manual-crank" style="font-size: 15px; padding: 6px 18px; width: 100%;">🔄 按我轉一圈</button>
+          </div>
+
+          <!-- 動作按鈕 -->
+          <div style="display: flex; gap: 10px;" class="action-box">
+            <button class="btn-action" id="slide-btn-drop" style="flex: 1; font-size: 16px; background: var(--accent);">🪣 降下水桶</button>
+            <button class="btn-action btn-disabled" id="slide-btn-water" style="flex: 1; font-size: 16px; background: var(--accent2);" disabled>🌸 澆灌植物</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- 遊戲獲勝彈窗 -->
+<div class="modal-overlay" id="slide-victory-modal">
+  <div class="modal-card">
+    <div class="modal-badge-container">
+      <svg viewBox="0 0 100 100" width="100%" height="100%">
+        <circle cx="50" cy="50" r="42" fill="#FFD700" stroke="#DAA520" stroke-width="3" />
+        <circle cx="50" cy="50" r="36" fill="#FFDF00" />
+        <path d="M50,15 L58,32 L76,35 L63,48 L66,66 L50,58 L34,66 L37,48 L24,35 L42,32 Z" fill="#FFA500" stroke="#D97706" stroke-width="2" />
+      </svg>
+    </div>
+    <h3 class="modal-title">🏆 輪軸灌溉大師！</h3>
+    <p class="modal-desc">
+      太棒了！你透過<b>「省力輪軸」</b>輕鬆打水，把甘甜的深井水送上來，成功種出魔法彩虹花！你已完全學會輪軸原理囉！
+    </p>
+    <button class="btn-action" id="slide-btn-reset-game">再玩一次</button>
+  </div>
+</div>
+
+<!-- Reveal.js JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.js"></script>
+
+<script>
+  // ==========================================
+  // 1. 全域 Web Audio API 音效合成器
+  // ==========================================
+  let audioCtx = null;
+  function initAudio() {
+    if (audioCtx) return;
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+
+  function playPop() {
+    initAudio();
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.1);
+    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.1);
+  }
+
+  function playCrankClick() {
+    initAudio();
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(160, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.04);
+    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.005, audioCtx.currentTime + 0.04);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.04);
+  }
+
+  function playSplash() {
+    initAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(110, now);
+    osc.frequency.exponentialRampToValueAtTime(280, now + 0.25);
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.005, now + 0.25);
+    osc.start();
+    osc.stop(now + 0.25);
+  }
+
+  function playWatering() {
+    initAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    for (let i = 0; i < 5; i++) {
+      const offset = now + i * 0.08;
+      const freq = 400 + Math.random() * 300;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, offset);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.4, offset + 0.07);
+      gain.gain.setValueAtTime(0, offset);
+      gain.gain.linearRampToValueAtTime(0.06, offset + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.005, offset + 0.07);
+      osc.start(offset);
+      osc.stop(offset + 0.07);
+    }
+  }
+
+  function playVictory() {
+    initAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const notes = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+    notes.forEach((f, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, now + idx * 0.08);
+      gain.gain.setValueAtTime(0, now + idx * 0.08);
+      gain.gain.linearRampToValueAtTime(0.08, now + idx * 0.08 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.005, now + idx * 0.08 + 0.35);
+      osc.start(now + idx * 0.08);
+      osc.stop(now + idx * 0.08 + 0.35);
+    });
+  }
+
+  document.addEventListener('click', initAudio, { once: true });
+</script>
+
+<script>
+  // ==========================================
+  // 2. Reveal.js 初始化與吉祥物對話連動
+  // ==========================================
+  const mascotText = document.getElementById('mascot-bubble-text');
+  
+  const slideDialogs = {
+    'slide-cover': "👋 嗨！我是獺獺工程師！今天我們要來探索森林水井的「輪軸原理」，快一起來看看吧！",
+    'slide-danmaku': "💬 你以前看過水井嗎？它是用什麼原理把水吊上來的？在下方說說看或打字告訴我喔！",
+    'slide-family': "🎡 汽車方向盤、螺絲起子都是輪軸喔！點擊圖標看一看，它們的『大輪』與『小軸』藏在哪裡！",
+    'slide-anatomy': "🪵 輪軸是由固定在同心圓上的『大輪』與『小軸』組成的！輪的半徑 (R) 比軸 (r) 大喔！",
+    'slide-viz': "⚖️ 拉動滑桿，對比看看『省力輪軸』和『費力輪軸』！想一想，家裡的電風扇是哪一種？",
+    'slide-lab': "🧪 歡迎來到輪軸實驗室！拉動左側滑桿調整半徑，看看施力大小箭頭會產生什麼神奇變化？",
+    'slide-game': "🎮 終極灌溉挑戰！慢慢轉動搖把打水上來，千萬不要轉太快不然水會漏光喔！"
+  };
+
+  Reveal.initialize({
+    hash: true,
+    controls: true,
+    progress: true,
+    center: true,
+    transition: 'slide'
+  }).then(() => {
+    updateMascotDialog();
+  });
+
+  Reveal.on('slidechanged', () => {
+    updateMascotDialog();
+    playPop();
+
+    // 依據當前幻燈片啟動/關閉模擬器
+    const currentId = Reveal.getCurrentSlide().id;
+    
+    // 彈幕牆顯示控制
+    const danmakuWall = document.getElementById('danmaku-global-wall');
+    if (currentId === 'slide-danmaku') {
+      danmakuWall.style.display = 'block';
+    } else {
+      danmakuWall.style.display = 'none';
+      danmakuWall.innerHTML = '';
+      stopRecognition();
+    }
+
+    // 實驗室 Canvas 繪圖控制
+    if (currentId === 'slide-lab') {
+      initSlideLab();
+    } else {
+      stopSlideLab();
+    }
+
+    // 遊戲 Canvas 繪圖控制
+    if (currentId === 'slide-game') {
+      initSlideGame();
+    } else {
+      stopSlideGame();
+    }
+  });
+
+  function updateMascotDialog() {
+    const currentId = Reveal.getCurrentSlide().id;
+    if (slideDialogs[currentId]) {
+      mascotText.innerHTML = slideDialogs[currentId];
+    }
+  }
+</script>
+
+<script>
+  // ==========================================
+  // 3. Slide 2: 全螢幕直播風語音/打字雙模彈幕牆
+  // ==========================================
+  const danmakuWall = document.getElementById('danmaku-global-wall');
+  const danmakuInput = document.getElementById('danmaku-text-input');
+  const danmakuSend = document.getElementById('btn-danmaku-send');
+  const danmakuMic = document.getElementById('btn-danmaku-mic');
+
+  // 發射彈幕
+  function launchDanmaku(text, isSpeech = false) {
+    if (!text.trim()) return;
+    
+    const item = document.createElement('div');
+    item.className = 'danmaku-item';
+    item.textContent = text;
+
+    // 隨機樣式 (字體大小、高度、顏色、飛行時間)
+    const fontSize = Math.floor(Math.random() * 12) + 20; // 20px - 32px
+    const topPercent = Math.floor(Math.random() * 60) + 15; // 15% - 75%
+    const duration = (2.2 + Math.random() * 1.8).toFixed(1); // 2.2s - 4.0s
+    
+    // 馬卡龍背景色
+    const colors = [
+      'rgba(254, 226, 226, 0.85)', // 粉紅
+      'rgba(254, 243, 199, 0.85)', // 淺黃
+      'rgba(220, 252, 231, 0.85)', // 淺綠
+      'rgba(224, 242, 254, 0.85)', // 淺藍
+      'rgba(243, 232, 255, 0.85)'  // 淺紫
+    ];
+    const borderColors = ['#FCA5A5', '#FCD34D', '#86EFAC', '#7DD3FC', '#C084FC'];
+    const textColors = ['#991B1B', '#92400E', '#166534', '#075985', '#6B21A8'];
+    
+    const randIdx = Math.floor(Math.random() * colors.length);
+
+    item.style.fontSize = fontSize + 'px';
+    item.style.top = topPercent + '%';
+    item.style.animationDuration = duration + 's';
+    item.style.backgroundColor = colors[randIdx];
+    item.style.borderColor = borderColors[randIdx];
+    item.style.color = textColors[randIdx];
+
+    if (isSpeech) {
+      item.style.fontWeight = '900';
+      item.style.borderWidth = '2px';
+      item.innerHTML = '🗣️ ' + text;
+    }
+
+    danmakuWall.appendChild(item);
+
+    // 飛行結束後自動移除 DOM
+    setTimeout(() => {
+      if (item.parentNode) {
+        item.parentNode.removeChild(item);
+      }
+    }, parseFloat(duration) * 1000);
+  }
+
+  // 綁定發射按鈕
+  danmakuSend.addEventListener('click', () => {
+    const txt = danmakuInput.value;
+    if (txt.trim()) {
+      launchDanmaku(txt);
+      danmakuInput.value = '';
+      playPop();
+    }
+  });
+
+  danmakuInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      danmakuSend.click();
+    }
+  });
+
+  // Web Speech API 語音辨識
+  let recognition = null;
+  let isListening = false;
+
+  if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = false;
+    recognition.lang = 'zh-TW';
+
+    recognition.onstart = () => {
+      isListening = true;
+      danmakuMic.classList.add('listening');
+      danmakuMic.innerHTML = '<i class="fa-solid fa-microphone-lines"></i> 正在聆聽...';
+      mascotText.innerHTML = "🎤 <b>我正在聽你說話喔！</b> 試著說出「用搖柄轉」、「繩子拉上來」看看！";
+    };
+
+    recognition.onresult = (event) => {
+      const resultText = event.results[event.results.length - 1][0].transcript;
+      launchDanmaku(resultText, true);
+      playPop();
+    };
+
+    recognition.onerror = (event) => {
+      console.error("Speech Recognition Error:", event.error);
+      stopRecognition();
+    };
+
+    recognition.onend = () => {
+      stopRecognition();
+    };
+  } else {
+    danmakuMic.style.display = 'none'; // 不支援則隱藏語音回答按鈕
+  }
+
+  function stopRecognition() {
+    isListening = false;
+    if (recognition) recognition.stop();
+    danmakuMic.classList.remove('listening');
+    danmakuMic.innerHTML = '<i class="fa-solid fa-microphone"></i> 語音回答';
+    updateMascotDialog();
+  }
+
+  danmakuMic.addEventListener('click', () => {
+    if (!isListening) {
+      initAudio();
+      if (recognition) recognition.start();
+    } else {
+      stopRecognition();
+    }
+  });
+</script>
+
+<script>
+  // ==========================================
+  // 4. Slide 3: 輪軸家族大集合 Hover/Click 卡片連動
+  // ==========================================
+  const familyData = {
+    steering: "🚗 <b>汽車方向盤</b>：<br>外圈大大的盤子是<b>「輪」</b>，中間細小的轉軸是<b>「軸」</b>。我們轉大盤子很省力，能輕鬆帶動小軸，扭轉沉重的車輪！",
+    knob: "🔑 <b>喇叭鎖門把</b>：<br>圓滾滾的手把是<b>「輪」</b>，鎖芯細柱是<b>「軸」</b>。如果把圓手把拆掉，只用手捏著中間細鐵柱旋轉，會發現門根本轉不開，有了大輪就超省力！",
+    screwdriver: "🪛 <b>螺絲起子</b>：<br>手握粗粗的手柄是<b>「輪」</b>，細長金屬桿是<b>「軸」</b>。手柄越粗，轉動起螺絲來就越省力，容易把緊緊的螺絲扭開！",
+    pedal: "🚲 <b>自行車踏板</b>：<br>腳踩踏板的長曲柄是<b>「輪」</b>（旋轉半徑大），連接齒輪的中心軸是<b>「軸」</b>。踏板曲柄越長，我們踩起來就越輕鬆省力！"
+  };
+
+  function revealFamily(key) {
+    playPop();
+    // 重設其他卡片說明
+    for (const k of Object.keys(familyData)) {
+      document.getElementById(`desc-${k}`).innerHTML = "點我看看 🔍";
+    }
+    // 顯示選取說明與吉祥物發言
+    document.getElementById(`desc-${key}`).innerHTML = familyData[key];
+    mascotText.innerHTML = familyData[key];
+  }
+</script>
+
+<script>
+  // ==========================================
+  // 5. Slide 5: clip-path 左右對比滑桿 [VIZ]
+  // ==========================================
+  const vizSlider = document.getElementById('viz-slider');
+  const vizAfter = document.getElementById('viz-after');
+  const vizDivider = document.getElementById('viz-divider');
+
+  vizSlider.addEventListener('input', function() {
+    const v = +this.value;
+    vizAfter.style.clipPath = `inset(0 ${100 - v}% 0 0)`;
+    vizDivider.style.left = v + '%';
+    
+    if (v > 70) {
+      mascotText.innerHTML = "⚡ 這是<b>費力輪軸</b>！雖然施加的力變大，但能將微小的轉動放大成極大的旋轉（省時省位移），如<b>竹蜻蜓、風扇</b>！";
+    } else if (v < 30) {
+      mascotText.innerHTML = "💪 這是<b>省力輪軸</b>！手握半徑大的外圈（輪），輕鬆拉起重物（軸），如<b>水井、方向盤</b>！";
+    } else {
+      mascotText.innerHTML = "⚖️ 滑動中間的指針，對比看看：施力在大輪還是施力在小軸上？";
+    }
+  });
+  
+  // 初始化滑桿起始位置
+  vizAfter.style.clipPath = `inset(0 70% 0 0)`;
+  vizDivider.style.left = '30%';
+</script>
+
+<script>
+  // ==========================================
+  // 6. Slide 6: Canvas 物理實驗室 [PHYSICS_SIMULATOR]
+  // ==========================================
+  const labCanvas = document.getElementById('slideLabCanvas');
+  const labCtx = labCanvas.getContext('2d');
+
+  const controlR = document.getElementById('slide-control-R');
+  const controlr = document.getElementById('slide-control-r');
+  const controlW = document.getElementById('slide-control-W');
+
+  const valR = document.getElementById('slide-val-R');
+  const valr = document.getElementById('slide-val-r');
+  const valW = document.getElementById('slide-val-W');
+
+  const resMA = document.getElementById('slide-res-ma');
+  const resF = document.getElementById('slide-res-F');
+
+  let labAngle = 0;
+  let labAnimId = null;
+
+  [controlR, controlr, controlW].forEach(input => {
+    input.addEventListener('input', updateSlideLabValues);
+  });
+
+  function updateSlideLabValues() {
+    const R = +controlR.value;
+    const r = +controlr.value;
+    const W = +controlW.value;
+
+    valR.textContent = R + 'mm';
+    valr.textContent = r + 'mm';
+    valW.textContent = W + 'kg';
+
+    const ma = (R / r).toFixed(1);
+    const F = (W * (r / R)).toFixed(2);
+
+    resMA.textContent = ma + ' 倍';
+    resF.textContent = F + ' kg';
+
+    mascotText.innerHTML = `🧪 當輪半徑為 <b>${R}mm</b>、軸為 <b>${r}mm</b>，省力倍數是 <b>${ma} 倍</b>。提拉 <b>${W}kg</b> 重物只需施力 <b>${F}kg</b>！`;
+  }
+
+  function drawSlideLab() {
+    const ctx = labCtx;
+    const w = labCanvas.width;
+    const h = labCanvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = w / 2;
+    const cy = h / 2;
+
+    const R = +controlR.value;
+    const r = +controlr.value;
+    const W = +controlW.value;
+    const F = W * (r / R);
+
+    const scale = 1.0;
+
+    // 1. 同心大圓 (輪)
+    ctx.strokeStyle = '#0EA5E9';
+    ctx.fillStyle = 'rgba(14, 165, 233, 0.05)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * scale, 0, 2*Math.PI);
+    ctx.fill();
+    ctx.stroke();
+
+    // 幅條 (Spokes)
+    ctx.strokeStyle = 'rgba(14, 165, 233, 0.3)';
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 4; i++) {
+      const angle = labAngle + (i * Math.PI / 2);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(angle) * (R * scale), cy + Math.sin(angle) * (R * scale));
+      ctx.stroke();
+    }
+
+    // 2. 同心小圓 (軸)
+    ctx.strokeStyle = '#8B4513';
+    ctx.fillStyle = 'rgba(210, 180, 140, 0.8)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * scale, 0, 2*Math.PI);
+    ctx.fill();
+    ctx.stroke();
+
+    // 3. 井繩與重物 (水桶)
+    const ropeX = cx + r * scale;
+    ctx.strokeStyle = '#E6C280';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(ropeX, cy);
+    ctx.lineTo(ropeX, cy + 90);
+    ctx.stroke();
+
+    // 繪製吊重
+    ctx.fillStyle = '#F59E0B';
+    ctx.fillRect(ropeX - 12, cy + 90, 24, 24);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 10px ' + varBodyFont();
+    ctx.textAlign = 'center';
+    ctx.fillText(`${W}kg`, ropeX, cy + 105);
+
+    // 4. 左邊大輪的施力
+    const forceX = cx - R * scale;
+    ctx.strokeStyle = '#10B981';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(forceX, cy);
+    ctx.lineTo(forceX, cy + 70);
+    ctx.stroke();
+    ctx.fillStyle = '#10B981';
+    ctx.beginPath();
+    ctx.arc(forceX, cy + 70, 6, 0, 2*Math.PI);
+    ctx.fill();
+
+    // 5. 施力與拉力向量箭頭
+    // 重力向下藍色大箭頭
+    ctx.strokeStyle = '#0EA5E9';
+    ctx.lineWidth = Math.min(10, Math.max(3, W * 1.2));
+    ctx.beginPath();
+    ctx.moveTo(ropeX, cy + 15);
+    ctx.lineTo(ropeX, cy + 50);
+    ctx.stroke();
+    
+    // 施力向下綠色大箭頭
+    ctx.strokeStyle = '#10B981';
+    ctx.lineWidth = Math.min(10, Math.max(3, F * 1.2));
+    ctx.beginPath();
+    ctx.moveTo(forceX, cy + 10);
+    ctx.lineTo(forceX, cy + 45);
+    ctx.stroke();
+
+    // 6. 支點槓桿線與標記
+    ctx.strokeStyle = '#E2E8F0';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(forceX, cy);
+    ctx.lineTo(ropeX, cy);
+    ctx.stroke();
+
+    ctx.fillStyle = '#475569';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4, 0, 2*Math.PI);
+    ctx.fill();
+    
+    ctx.fillStyle = '#1e293b';
+    ctx.font = '10px ' + varBodyFont();
+    ctx.fillText("支點", cx, cy - 8);
+    
+    ctx.fillStyle = '#10B981';
+    ctx.fillText(`R = ${R}mm`, cx - (R * scale) / 2, cy - 6);
+    ctx.fillStyle = '#0EA5E9';
+    ctx.fillText(`r = ${r}mm`, cx + (r * scale) / 2, cy - 6);
+  }
+
+  function initSlideLab() {
+    const parent = labCanvas.parentElement;
+    labCanvas.width = parent.clientWidth;
+    labCanvas.height = 350;
+    
+    if (labAnimId) cancelAnimationFrame(labAnimId);
+    
+    function animate() {
+      labAngle += 0.012;
+      drawSlideLab();
+      labAnimId = requestAnimationFrame(animate);
+    }
+    animate();
+    updateSlideLabValues();
+  }
+
+  function stopSlideLab() {
+    if (labAnimId) {
+      cancelAnimationFrame(labAnimId);
+      labAnimId = null;
+    }
+  }
+
+  function varBodyFont() {
+    return getComputedStyle(document.documentElement).getPropertyValue('--font-body').trim();
+  }
+</script>
+
+<script>
+  // ==========================================
+  // 7. Slide 7: Canvas 魔法水井挑戰遊戲 [GAME]
+  // ==========================================
+  const gameCanvas = document.getElementById('slideGameCanvas');
+  const gameCtx = gameCanvas.getContext('2d');
+  
+  const slideCrank = document.getElementById('slide-game-crank');
+  const slideCrankRod = document.getElementById('slide-crank-rod');
+  const slideCrankKnob = document.getElementById('slide-crank-knob');
+  
+  const btnDrop = document.getElementById('slide-btn-drop');
+  const btnWater = document.getElementById('slide-btn-water');
+  const btnManualCrank = document.getElementById('slide-btn-manual-crank');
+  
+  const gameProgressSpan = document.getElementById('slide-game-progress');
+  const waterPercentSpan = document.getElementById('slide-water-percent');
+  
+  const victoryModal = document.getElementById('slide-victory-modal');
+  const btnResetGame = document.getElementById('slide-btn-reset-game');
+
+  // 遊戲變數
+  let bucketY = 130;           // 水桶垂直位置 (130 井口 ~ 360 井底)
+  let bucketState = 'idle';    // 'idle', 'dropping', 'raising', 'filled'
+  let waterVolume = 0;         // 目前水量百分比
+  let waterPouredCount = 0;    // 成功澆水次數
+  
+  let totalCrankAngle = 0;
+  let currentDragAngle = 0;
+  let isDraggingCrank = false;
+  
+  let shakeAngle = 0;
+  let spillTimer = 0;
+  let lastFrameTime = 0;
+  let crankSpeed = 0;
+  let frameAngleDiff = 0;
+  
+  let waterParticles = [];
+  let winConfetti = [];
+
+  function resetGameVariables() {
+    bucketY = 130;
+    bucketState = 'idle';
+    waterVolume = 0;
+    waterPouredCount = 0;
+    totalCrankAngle = 0;
+    currentDragAngle = 0;
+    isDraggingCrank = false;
+    spillTimer = 0;
+    crankSpeed = 0;
+    frameAngleDiff = 0;
+    waterParticles = [];
+    winConfetti = [];
+    updateGameUI();
+  }
+
+  function updateGameUI() {
+    waterPercentSpan.textContent = Math.round(waterVolume) + '%';
+    gameProgressSpan.textContent = `${waterPouredCount} / 3 次`;
+
+    // 依照水桶狀態開啟按鈕
+    if (bucketState === 'idle') {
+      btnDrop.classList.remove('btn-disabled');
+      btnDrop.disabled = false;
+      btnWater.classList.add('btn-disabled');
+      btnWater.disabled = true;
+      btnManualCrank.classList.add('btn-disabled');
+      btnManualCrank.disabled = true;
+    } else if (bucketState === 'dropping') {
+      btnDrop.classList.add('btn-disabled');
+      btnDrop.disabled = true;
+      btnWater.classList.add('btn-disabled');
+      btnWater.disabled = true;
+      btnCrankManual && btnManualCrank.classList.add('btn-disabled');
+      btnManualCrank.disabled = true;
+    } else if (bucketState === 'raising') {
+      btnDrop.classList.add('btn-disabled');
+      btnDrop.disabled = true;
+      btnWater.classList.add('btn-disabled');
+      btnWater.disabled = true;
+      btnManualCrank.classList.remove('btn-disabled');
+      btnManualCrank.disabled = false;
+    } else if (bucketState === 'filled') {
+      btnDrop.classList.add('btn-disabled');
+      btnDrop.disabled = true;
+      btnManualCrank.classList.add('btn-disabled');
+      btnManualCrank.disabled = true;
+      
+      // 有水才能澆
+      if (waterVolume > 0) {
+        btnWater.classList.remove('btn-disabled');
+        btnWater.disabled = false;
+      } else {
+        btnWater.classList.add('btn-disabled');
+        btnWater.disabled = true;
+        
+        // 沒水引導重來
+        btnDrop.classList.remove('btn-disabled');
+        btnDrop.disabled = false;
+      }
+    }
+  }
+
+  // 點擊按鈕降落
+  btnDrop.addEventListener('click', () => {
+    if (bucketState !== 'idle' && bucketState !== 'filled') return;
+    playPop();
+    bucketState = 'dropping';
+    updateGameUI();
+    mascotText.innerHTML = "🪣 水桶降落中，聽！『噗通』一聲，在井底裝滿水囉！";
+  });
+
+  // 按我轉一圈
+  btnManualCrank.addEventListener('click', () => {
+    if (bucketState !== 'raising') return;
+    frameAngleDiff = 360;
+    crankSpeed = 1000; // 按鈕點擊給予高速度模擬轉動，但排除在拖曳漏水外
+    totalCrankAngle += 360;
+    playCrankClick();
+    
+    bucketY -= 22;
+    if (bucketY <= 130) {
+      bucketY = 130;
+      bucketState = 'filled';
+      if (waterVolume > 0) {
+        mascotText.innerHTML = "✨ <b>打水成功！</b> 水桶裝滿水了，點擊<b>「澆灌植物」</b>餵水吧！";
+      } else {
+        mascotText.innerHTML = "⚠️ <b>水全部灑光了！</b> 剛才轉太快劇烈晃動，水都溢出了，點點「降下水桶」重來吧！";
+      }
+      playPop();
+    }
+    updateGameUI();
+  });
+
+  // 澆灌植物
+  btnWater.addEventListener('click', () => {
+    if (bucketState !== 'filled') return;
+    playWatering();
+    bucketState = 'watering_animation';
+    updateGameUI();
+    
+    // 產生澆水粒子
+    createWaterParticles();
+
+    setTimeout(() => {
+      waterPouredCount++;
+      waterVolume = 0;
+      bucketState = 'idle';
+      updateGameUI();
+
+      if (waterPouredCount === 1) {
+        mascotText.innerHTML = "🌱 <b>哇！發芽了！</b> 小綠芽探出頭來了！再打兩桶水讓它茁壯！";
+      } else if (waterPouredCount === 2) {
+        mascotText.innerHTML = "🌿 <b>長出花苞了！</b> 馬上就要開花了，快再打一桶水！";
+      } else if (waterPouredCount >= 3) {
+        mascotText.innerHTML = "🌸 <b>太棒了！魔法彩虹花盛開了！</b> 恭喜你完成挑戰！";
+        triggerWinGame();
+      }
+    }, 2000);
+  });
+
+  function triggerWinGame() {
+    playVictory();
+    createWinConfetti();
+    setTimeout(() => {
+      victoryModal.classList.add('active');
+    }, 1500);
+  }
+
+  btnResetGame.addEventListener('click', () => {
+    playPop();
+    victoryModal.classList.remove('active');
+    resetGameVariables();
+  });
+
+  // 圓形拖動事件監聽
+  slideCrank.addEventListener('mousedown', startDrag);
+  slideCrank.addEventListener('touchstart', startDrag, { passive: false });
+  document.addEventListener('mousemove', drag);
+  document.addEventListener('touchmove', drag, { passive: false });
+  document.addEventListener('mouseup', stopDrag);
+  document.addEventListener('touchend', stopDrag);
+
+  function startDrag(e) {
+    if (bucketState !== 'raising') return;
+    initAudio();
+    isDraggingCrank = true;
+    currentDragAngle = getEventAngle(e);
+    e.preventDefault();
+  }
+
+  function drag(e) {
+    if (!isDraggingCrank || bucketState !== 'raising') return;
+    const angle = getEventAngle(e);
+    let diff = angle - currentDragAngle;
+    if (diff > 180) diff -= 360;
+    if (diff < -180) diff += 360;
+
+    if (diff > 0.5) {
+      totalCrankAngle += diff;
+      frameAngleDiff += diff;
+      currentDragAngle = angle;
+
+      slideCrankRod.setAttribute('transform', `rotate(${totalCrankAngle}, 50, 50)`);
+      slideCrankKnob.setAttribute('transform', `rotate(${totalCrankAngle}, 50, 50)`);
+
+      if (Math.round(totalCrankAngle) % 18 < 2) {
+        playCrankClick();
+      }
+
+      bucketY -= (diff / 360) * 35;
+      if (bucketY <= 130) {
+        bucketY = 130;
+        bucketState = 'filled';
+        isDraggingCrank = false;
+        if (waterVolume > 0) {
+          mascotText.innerHTML = "✨ <b>打水成功！</b> 水桶裝滿水了，點擊<b>「澆灌植物」</b>餵水吧！";
+        } else {
+          mascotText.innerHTML = "⚠️ <b>水全部灑光了！</b> 剛才轉太快劇烈晃動，水都溢出了，點點「降下水桶」重來吧！";
+        }
+        playPop();
+        updateGameUI();
+      }
+    }
+    e.preventDefault();
+  }
+
+  function stopDrag() {
+    isDraggingCrank = false;
+  }
+
+  function getEventAngle(e) {
+    const rect = slideCrank.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const x = e.touches ? e.touches[0].clientX : e.clientX;
+    const y = e.touches ? e.touches[0].clientY : e.clientY;
+    let angle = Math.atan2(y - cy, x - cx) * (180 / Math.PI);
+    if (angle < 0) angle += 360;
+    return angle;
+  }
+
+  // 物理更新與動畫循環
+  let gameAnimId = null;
+
+  function updateGamePhysics(dt) {
+    // 1. 下落物理
+    if (bucketState === 'dropping') {
+      bucketY += 260 * dt;
+      totalCrankAngle -= 260 * dt * 2.2;
+      slideCrankRod.setAttribute('transform', `rotate(${totalCrankAngle}, 50, 50)`);
+      slideCrankKnob.setAttribute('transform', `rotate(${totalCrankAngle}, 50, 50)`);
+
+      if (bucketY >= 360) {
+        bucketY = 360;
+        bucketState = 'raising';
+        waterVolume = 100; // 裝滿水
+        playSplash();
+        updateGameUI();
+        mascotText.innerHTML = "🪣 <b>水桶滿水了！</b> 順時針慢慢轉動手柄，把它拉上來吧！";
+      }
+    }
+
+    // 2. 超速漏水物理 (限手動拖曳模式，滿足非侵入物理警告規則)
+    if (dt > 0) {
+      crankSpeed = frameAngleDiff / dt;
+      frameAngleDiff = 0;
+    }
+
+    if (bucketState === 'raising' && isDraggingCrank && crankSpeed > 450 && waterVolume > 0) {
+      spillTimer = 0.4;
+      const excess = crankSpeed - 450;
+      const spillRate = excess * 0.08;
+      waterVolume = Math.max(0, waterVolume - spillRate * dt);
+      updateGameUI();
+
+      // 水滴噴出粒子
+      if (Math.random() < 0.45) {
+        waterParticles.push({
+          x: 105,
+          y: bucketY + 12,
+          vx: -35 + Math.random() * 70,
+          vy: -15 - Math.random() * 25,
+          color: '#38BDF8',
+          size: 2 + Math.random() * 2,
+          life: 0.4 + Math.random() * 0.3
+        });
+      }
+    }
+
+    if (spillTimer > 0) {
+      spillTimer -= dt;
+    }
+
+    // 3. 粒子更新
+    waterParticles.forEach((p, idx) => {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 450 * dt; // 重力下墜
+      p.life -= dt;
+      if (p.life <= 0) waterParticles.splice(idx, 1);
+    });
+
+    winConfetti.forEach((p, idx) => {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 150 * dt;
+      p.life -= dt;
+      if (p.life <= 0) winConfetti.splice(idx, 1);
+    });
+  }
+
+  function drawGameStage() {
+    const ctx = gameCtx;
+    const w = gameCanvas.width;
+    const h = gameCanvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // 森林背景
+    ctx.fillStyle = '#E8F5E9';
+    ctx.fillRect(0, 0, w, h);
+
+    // 井壁與立柱 (立柱 X=50, X=150)
+    const sl = 50, sr = 150, st = 120, sb = 400;
+
+    // 井底蓄水
+    ctx.fillStyle = '#1D4ED8';
+    ctx.fillRect(sl, 370, sr - sl, 30);
+    ctx.fillStyle = '#3B82F6';
+    ctx.beginPath();
+    ctx.ellipse((sl + sr)/2, 370, (sr - sl)/2, 6, 0, 0, 2*Math.PI);
+    ctx.fill();
+
+    // 井架支撐木柱
+    ctx.strokeStyle = '#78350F';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(sl - 3, st);
+    ctx.lineTo(sl - 3, 75);
+    ctx.moveTo(sr + 3, st);
+    ctx.lineTo(sr + 3, 75);
+    ctx.stroke();
+
+    // 橫軸
+    ctx.strokeStyle = '#D97706';
+    ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.moveTo(sl - 8, 85);
+    ctx.lineTo(sr + 8, 85);
+    ctx.stroke();
+
+    // 井繩
+    const rx = (sl + sr)/2;
+    ctx.strokeStyle = '#FCD34D';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(rx, 85);
+    ctx.lineTo(rx, bucketY);
+    ctx.stroke();
+
+    // 水桶 (加擺動動畫)
+    ctx.save();
+    ctx.translate(rx, bucketY);
+    if (spillTimer > 0) {
+      shakeAngle = Math.sin(Date.now() * 0.055) * 0.18;
+    } else {
+      shakeAngle = Math.sin(Date.now() * 0.005) * 0.03;
+    }
+    ctx.rotate(shakeAngle);
+
+    // 提手與桶身
+    ctx.strokeStyle = '#94A3B8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 14, Math.PI, 0);
+    ctx.stroke();
+
+    ctx.fillStyle = '#B45309';
+    ctx.strokeStyle = '#78350F';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-14, 0);
+    ctx.lineTo(14, 0);
+    ctx.lineTo(10, 24);
+    ctx.lineTo(-10, 24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 桶內水位
+    if (waterVolume > 0) {
+      ctx.fillStyle = '#0EA5E9';
+      ctx.beginPath();
+      const wh = (waterVolume / 100) * 18;
+      ctx.rect(-8, 22 - wh, 16, wh);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 右側地表與花盆 (花盆 X=230, Y=250)
+    const gy = 260;
+    ctx.fillStyle = '#4ADE80';
+    ctx.fillRect(sr + 10, gy, w - (sr + 10), h - gy);
+
+    // 花盆
+    const px = 220, py = gy - 26;
+    ctx.fillStyle = '#F43F5E';
+    ctx.beginPath();
+    ctx.moveTo(px - 20, py);
+    ctx.lineTo(px + 20, py);
+    ctx.lineTo(px + 14, py + 26);
+    ctx.lineTo(px - 14, py + 26);
+    ctx.closePath();
+    ctx.fill();
+    
+    ctx.fillStyle = '#78350F';
+    ctx.fillRect(px - 18, py, 36, 3);
+
+    // 魔法植物成長繪製 (根據澆水次數)
+    ctx.save();
+    ctx.translate(px, py);
+    if (waterPouredCount === 0) {
+      // 種子
+      ctx.fillStyle = '#A16207';
+      ctx.beginPath();
+      ctx.arc(0, -2, 4, 0, Math.PI, true);
+      ctx.fill();
+    } else if (waterPouredCount === 1) {
+      // 嫩芽
+      ctx.strokeStyle = '#15803D';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -16);
+      ctx.stroke();
+      ctx.fillStyle = '#22C55E';
+      ctx.beginPath();
+      ctx.ellipse(-6, -16, 6, 3, -Math.PI/6, 0, 2*Math.PI);
+      ctx.ellipse(6, -16, 6, 3, Math.PI/6, 0, 2*Math.PI);
+      ctx.fill();
+    } else if (waterPouredCount === 2) {
+      // 花苞
+      ctx.strokeStyle = '#15803D';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(-4, -18, 0, -32);
+      ctx.stroke();
+      ctx.fillStyle = '#EC4899';
+      ctx.beginPath();
+      ctx.arc(0, -34, 8, 0, 2*Math.PI);
+      ctx.fill();
+    } else if (waterPouredCount >= 3) {
+      // 盛開彩虹花
+      ctx.strokeStyle = '#15803D';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(-4, -22, 0, -45);
+      ctx.stroke();
+
+      const colors = ['#EF4444', '#F59E0B', '#3B82F6', '#10B981', '#8B5CF6'];
+      const fy = -47;
+      for (let i = 0; i < 5; i++) {
+        const angle = (i * 2 * Math.PI / 5) - Math.PI / 2;
+        ctx.fillStyle = colors[i];
+        ctx.beginPath();
+        ctx.arc(Math.cos(angle)*12, fy + Math.sin(angle)*12, 10, 0, 2*Math.PI);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#FDE047';
+      ctx.beginPath();
+      ctx.arc(0, fy, 8, 0, 2*Math.PI);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 澆灌水流
+    if (bucketState === 'watering_animation') {
+      ctx.save();
+      ctx.translate(px - 10, py - 60);
+      ctx.rotate(-Math.PI/3);
+      ctx.fillStyle = '#B45309';
+      ctx.fillRect(-8, 0, 16, 20);
+      ctx.fillStyle = '#38BDF8';
+      ctx.fillRect(-8, 16, 5, 8);
+      ctx.restore();
+    }
+
+    // 粒子渲染
+    waterParticles.forEach(p => {
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, 2*Math.PI);
+      ctx.fill();
+    });
+
+    winConfetti.forEach(p => {
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - p.size/2, p.y - p.size/2, p.size, p.size);
+    });
+  }
+
+  function createWaterParticles() {
+    waterParticles = [];
+    const sx = 210, sy = 160;
+    for (let i = 0; i < 30; i++) {
+      waterParticles.push({
+        x: sx,
+        y: sy,
+        vx: 60 + Math.random() * 60,
+        vy: -30 - Math.random() * 40,
+        color: '#38BDF8',
+        size: 2.5 + Math.random() * 3,
+        life: 1.0 + Math.random() * 0.4
+      });
+    }
+  }
+
+  function createWinConfetti() {
+    winConfetti = [];
+    const colors = ['#FF85A2', '#70A1FF', '#2ED573', '#FFD200', '#FF9F43'];
+    for (let i = 0; i < 80; i++) {
+      winConfetti.push({
+        x: 80 + Math.random() * 180,
+        y: 380,
+        vx: -60 + Math.random() * 120,
+        vy: -180 - Math.random() * 200,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        size: 4 + Math.random() * 5,
+        life: 1.8 + Math.random() * 1.2
+      });
+    }
+  }
+
+  function gameLoop(timestamp) {
+    if (Reveal.getCurrentSlide().id !== 'slide-game') return; // 如果切頁了則停止繪製
+    
+    if (!lastFrameTime) lastFrameTime = timestamp;
+    const dt = (timestamp - lastFrameTime) / 1000;
+    lastFrameTime = timestamp;
+
+    updateGamePhysics(dt);
+    drawGameStage();
+
+    gameAnimId = requestAnimationFrame(gameLoop);
+  }
+
+  function initSlideGame() {
+    const parent = gameCanvas.parentElement;
+    gameCanvas.width = parent.clientWidth;
+    gameCanvas.height = 420;
+    
+    resetGameVariables();
+    
+    if (gameAnimId) cancelAnimationFrame(gameAnimId);
+    lastFrameTime = 0;
+    gameAnimId = requestAnimationFrame(gameLoop);
+  }
+
+  function stopSlideGame() {
+    if (gameAnimId) {
+      cancelAnimationFrame(gameAnimId);
+      gameAnimId = null;
+    }
+  }
+</script>
+
+</body>
+</html>
